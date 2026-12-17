@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberSec Workbench — Privacy-First Security Study &amp; Analysis Lab</title>
+  <meta name="description" content="100% client-side cybersecurity learning and analysis workbench: password entropy, JWT audit, Web Crypto hashing, log IOC analyzer, HTTP security headers, and study flashcards.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Tool Navigation">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">SEC</div>
+        <div>
+          <h1>CyberSec Workbench</h1>
+          <p class="subtitle">Local-Only Analysis &amp; Study Lab</p>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-tabs" role="tablist" aria-orientation="vertical">
+        <button class="nav-item active" data-tab="password" role="tab" aria-selected="true">
+          <span class="nav-title">Password &amp; Entropy</span>
+          <span class="nav-desc">NIST 800-63B &amp; crack times</span>
+        </button>
+        <button class="nav-item" data-tab="jwt" role="tab" aria-selected="false">
+          <span class="nav-title">JWT Inspector</span>
+          <span class="nav-desc">Decode, audit &amp; HMAC verify</span>
+        </button>
+        <button class="nav-item" data-tab="crypto" role="tab" aria-selected="false">
+          <span class="nav-title">Crypto &amp; Encoding</span>
+          <span class="nav-desc">SHA/HMAC, hash ID &amp; codecs</span>
+        </button>
+        <button class="nav-item" data-tab="logs" role="tab" aria-selected="false">
+          <span class="nav-title">Log &amp; IOC Analyzer</span>
+          <span class="nav-desc">SQLi, XSS, LFI &amp; MITRE tags</span>
+        </button>
+        <button class="nav-item" data-tab="headers" role="tab" aria-selected="false">
+          <span class="nav-title">Headers &amp; CSP Audit</span>
+          <span class="nav-desc">Grade HTTP response headers</span>
+        </button>
+        <button class="nav-item" data-tab="study" role="tab" aria-selected="false">
+          <span class="nav-title">Study Deck &amp; Quiz</span>
+          <span class="nav-desc">OWASP, MITRE &amp; Ports</span>
+        </button>
+      </nav>
+
+      <div class="privacy-pill">
+        <strong>100% Client-Side</strong>
+        <span>All analysis runs locally in your browser via Web Crypto. No tokens, logs, or passwords ever leave your device.</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- 1. PASSWORD ANALYZER -->
+      <section id="panel-password" class="panel active" role="tabpanel">
+        <header class="panel-header">
+          <h2>Password Entropy &amp; Crack-Time Lab</h2>
+          <p>Measure Shannon entropy, character pool size, structural weaknesses, and brute-force resistance.</p>
+        </header>
+
+        <div class="card">
+          <div class="input-row">
+            <label for="pw-input">Password or Passphrase to Analyze</label>
+            <div class="inline-controls">
+              <input id="pw-input" type="password" autocomplete="off" spellcheck="false" placeholder="Type or generate a password to inspect...">
+              <button id="pw-toggle-vis" type="button" class="btn btn-secondary">Show</button>
+              <button id="pw-gen-pass" type="button" class="btn btn-primary">Generate Password</button>
+              <button id="pw-gen-phrase" type="button" class="btn btn-secondary">Generate Passphrase</button>
+            </div>
+          </div>
+
+          <div class="meter-wrap" aria-live="polite">
+            <div class="meter-bar"><div id="pw-meter-fill" class="meter-fill"></div></div>
+            <div class="meter-meta">
+              <span id="pw-rating" class="badge badge-info">Empty</span>
+              <span id="pw-stats" class="mono">Length: 0 | Pool: 0 | Shannon: 0 bits | Effective: 0 bits</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Estimated Crack Times (50% Keyspace)</h3>
+            <ul id="pw-crack-list" class="kv-list"></ul>
+          </div>
+          <div class="card">
+            <h3>Weakness &amp; Policy Checks</h3>
+            <div id="pw-findings" class="findings-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. JWT INSPECTOR -->
+      <section id="panel-jwt" class="panel" role="tabpanel">
+        <header class="panel-header">
+          <h2>JWT Inspector &amp; Security Auditor</h2>
+          <p>Decode Base64URL segments, catch common JWT vulnerabilities, and verify HS256/384/512 signatures locally.</p>
+        </header>
+
+        <div class="card">
+          <div class="toolbar">
+            <span>Load Sample:</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-jwt-sample="validDemo">Valid Demo</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jwt-sample="algNoneAttack">alg:none Attack</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-jwt-sample="leakyExpired">Leaky + Expired</button>
+          </div>
+          <label for="jwt-input">Encoded JWT</label>
+          <textarea id="jwt-input" rows="4" spellcheck="false" placeholder="eyJhbGciOi..."></textarea>
+
+          <div class="inline-controls mt-sm">
+            <input id="jwt-secret" type="text" spellcheck="false" placeholder="Optional HMAC secret to verify HS256/HS384/HS512 signature...">
+            <button id="jwt-verify-btn" type="button" class="btn btn-primary">Verify Signature</button>
+          </div>
+          <div id="jwt-verify-status" class="mt-sm"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Decoded Header &amp; Payload</h3>
+            <pre id="jwt-decoded" class="code-box">Paste a token above.</pre>
+          </div>
+          <div class="card">
+            <h3>Security Audit Findings</h3>
+            <div id="jwt-findings" class="findings-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CRYPTO & ENCODING LAB -->
+      <section id="panel-crypto" class="panel" role="tabpanel">
+        <header class="panel-header">
+          <h2>Crypto, Hash ID &amp; Encoding Lab</h2>
+          <p>Compute Web Crypto digests &amp; HMAC-SHA256, identify unknown hash formats, and convert encodings.</p>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>SHA Digest &amp; HMAC-SHA256</h3>
+            <label for="crypto-input">Input Text</label>
+            <textarea id="crypto-input" rows="3" spellcheck="false" placeholder="Enter message or payload..."></textarea>
+            <div class="inline-controls mt-sm">
+              <select id="crypto-alg" aria-label="Hash Algorithm">
+                <option value="SHA-256">SHA-256</option>
+                <option value="SHA-512">SHA-512</option>
+                <option value="SHA-384">SHA-384</option>
+                <option value="SHA-1">SHA-1 (Legacy)</option>
+              </select>
+              <input id="crypto-hmac-key" type="text" spellcheck="false" placeholder="Optional HMAC-SHA256 secret">
+              <button id="crypto-hash-btn" type="button" class="btn btn-primary">Compute</button>
+            </div>
+            <pre id="crypto-hash-out" class="code-box mt-sm">Digest output will appear here.</pre>
+          </div>
+
+          <div class="card">
+            <h3>Hash Format Identifier</h3>
+            <label for="hash-id-input">Paste Unknown Hash</label>
+            <input id="hash-id-input" type="text" spellcheck="false" placeholder="e.g. $2b$12$... or 64-char hex digest">
+            <div id="hash-id-out" class="findings-list mt-sm"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Encoder / Decoder</h3>
+          <div class="grid-2">
+            <div>
+              <label for="enc-input">Source</label>
+              <textarea id="enc-input" rows="4" spellcheck="false" placeholder="Text or encoded string..."></textarea>
+            </div>
+            <div>
+              <label for="enc-output">Result</label>
+              <textarea id="enc-output" rows="4" spellcheck="false" readonly placeholder="Converted output..."></textarea>
+            </div>
+          </div>
+          <div class="toolbar mt-sm">
+            <select id="enc-codec" aria-label="Codec">
+              <option value="base64">Base64</option>
+              <option value="base64url">Base64URL</option>
+              <option value="hex">Hex</option>
+              <option value="url">URL (%-encoding)</option>
+              <option value="html">HTML Entities (XSS Escaping)</option>
+              <option value="binary">Binary (8-bit)</option>
+            </select>
+            <button id="enc-encode-btn" type="button" class="btn btn-primary">Encode →</button>
+            <button id="enc-decode-btn" type="button" class="btn btn-secondary">← Decode</button>
+          </div>
+          <div id="enc-error" class="mt-sm"></div>
+        </div>
+      </section>
+
+      <!-- 4. LOG & IOC ANALYZER -->
+      <section id="panel-logs" class="panel" role="tabpanel">
+        <header class="panel-header">
+          <h2>Log &amp; IOC Threat Analyzer</h2>
+          <p>Parse access/auth logs for SQLi, XSS, LFI, Command Injection, SSRF, and brute-force bursts mapped to MITRE ATT&amp;CK.</p>
+        </header>
+
+        <div class="card">
+          <div class="toolbar">
+            <button id="logs-sample-btn" type="button" class="btn btn-secondary btn-sm">Load Sample Attack Log</button>
+            <button id="logs-analyze-btn" type="button" class="btn btn-primary btn-sm">Analyze Logs</button>
+            <button id="logs-export-json" type="button" class="btn btn-secondary btn-sm">Export JSON</button>
+            <button id="logs-export-csv" type="button" class="btn btn-secondary btn-sm">Export CSV</button>
+          </div>
+          <label for="logs-input">Raw Log Lines</label>
+          <textarea id="logs-input" rows="7" spellcheck="false" placeholder="Paste Apache/Nginx access logs or SSH auth logs..."></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Extracted IOCs &amp; Telemetry</h3>
+            <pre id="logs-summary" class="code-box">Run analysis to inspect extracted IPs, URLs, and status codes.</pre>
+          </div>
+          <div class="card">
+            <h3>Threat Detections</h3>
+            <div id="logs-findings" class="findings-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. HEADERS & CSP AUDITOR -->
+      <section id="panel-headers" class="panel" role="tabpanel">
+        <header class="panel-header">
+          <h2>HTTP Security Headers &amp; CSP Auditor</h2>
+          <p>Audit response headers for CSP weaknesses, missing HSTS/Clickjacking defenses, and insecure cookies.</p>
+        </header>
+
+        <div class="card">
+          <div class="toolbar">
+            <button type="button" class="btn btn-secondary btn-sm" data-header-sample="weak">Load Weak Headers</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-header-sample="hardened">Load Hardened Headers</button>
+            <button id="headers-audit-btn" type="button" class="btn btn-primary btn-sm">Audit Headers</button>
+          </div>
+          <label for="headers-input">Raw HTTP Response Headers</label>
+          <textarea id="headers-input" rows="7" spellcheck="false" placeholder="Paste raw HTTP response headers (curl -I output)..."></textarea>
+        </div>
+
+        <div class="card">
+          <div class="meter-meta">
+            <h3>Audit Score</h3>
+            <span id="headers-grade" class="badge badge-info">Grade: -</span>
+          </div>
+          <div id="headers-results" class="findings-list mt-sm"></div>
+        </div>
+      </section>
+
+      <!-- 6. STUDY DECK & QUIZ -->
+      <section id="panel-study" class="panel" role="tabpanel">
+        <header class="panel-header">
+          <h2>Cybersecurity Study Deck &amp; Quiz</h2>
+          <p>Practice high-yield OWASP Top 10, MITRE ATT&amp;CK, Cryptography, and Networking concepts.</p>
+        </header>
+
+        <div class="card">
+          <div class="toolbar">
+            <button id="study-mode-flash" type="button" class="btn btn-primary btn-sm">Flashcard Mode</button>
+            <button id="study-mode-quiz" type="button" class="btn btn-secondary btn-sm">Quiz Mode</button>
+            <span id="study-progress" class="mono ml-auto">Card 1 / 12 | Score: 0</span>
+          </div>
+
+          <div id="study-stage" class="study-stage mt-sm"></div>
+
+          <div class="toolbar mt-sm">
+            <button id="study-prev" type="button" class="btn btn-secondary">← Previous</button>
+            <button id="study-flip" type="button" class="btn btn-primary">Reveal Answer</button>
+            <button id="study-next" type="button" class="btn btn-secondary">Next →</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
